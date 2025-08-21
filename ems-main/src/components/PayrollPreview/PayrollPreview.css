@@ -43,7 +43,7 @@
 }
 
 .summary-card {
-  background: white;
+  /* background: white; */
   border-radius: 8px;
   padding: 20px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -205,7 +205,7 @@
 .form-label {
   display: block;
   margin-bottom: 8px;
-  color: #666;
+  color: #070707;
   font-size: 0.875rem;
 }
 

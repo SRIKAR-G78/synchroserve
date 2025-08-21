@@ -1,0 +1,7 @@
+{
+  "employees": [
+    { "employeeId": "E001", "center": "CenterA" },
+    { "employeeId": "E002", "center": "CenterA" },
+    { "employeeId": "E003", "center": "CenterB" }
+  ]
+}

@@ -126,6 +126,14 @@
 
 .quick-actions {
   margin-bottom: 30px;
+
+}
+.quick-actionss {
+  margin-bottom: 30px;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+
 }
 
 .quick-actions h2 {
@@ -306,6 +314,9 @@
   background: #e8f5e8;
   color: #2e7d32;
 }
+/* .Document{
+  font-size: larger;
+} */
 
 /* Responsive Design */
 @media (max-width: 768px) {

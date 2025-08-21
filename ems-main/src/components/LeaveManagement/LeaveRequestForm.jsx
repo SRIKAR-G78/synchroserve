@@ -1,10 +1,14 @@
 import React, { useState } from "react";
 import "./LeaveRequestForm.css";
+import { submitLeaveRequestToCenter } from "../../services/leaveService";
+import { getCenterByEmployeeId, getEmployeesByCenter } from "../../utils/centerUtils";
+import centersData from "../../data/centers.json";
+import employeesData from "../../data/employees.json";
 
-export default function LeaveRequestForm({ onClose }) {
+export default function LeaveRequestForm({ onClose, onSuccess, employeeId }) {
   const [formData, setFormData] = useState({
     name: "",
-    employeeId: "",
+    employeeId: employeeId,
     leaveType: "Sick Leave",
     startDate: "",
     endDate: "",
@@ -26,7 +30,13 @@ export default function LeaveRequestForm({ onClose }) {
     setSubmitting(true);
     setResultMessage("");
     try {
-      // Only send leave request to backend
+      // 1. Find center for requesting employee
+      const center = getCenterByEmployeeId(formData.employeeId, centersData);
+
+      // 2. Find all employees/managers in the same center
+      const recipients = getEmployeesByCenter(center, employeesData);
+
+      // 3. Prepare leave payload
       const leavePayload = {
         employeeId: formData.employeeId,
         employeeName: formData.name,
@@ -38,21 +48,23 @@ export default function LeaveRequestForm({ onClose }) {
         appliedDate: new Date().toISOString().slice(0, 10),
         duration: (new Date(formData.endDate) - new Date(formData.startDate)) / (1000 * 60 * 60 * 24) + 1,
         comments: '',
+        center: center,
+        recipients: recipients, // List of employees/managers in the same center
       };
-      await fetch("/api/leave", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(leavePayload),
+
+      // 4. Send leave request only to those recipients
+      await submitLeaveRequestToCenter(leavePayload);
+
+      setResultMessage("Your leave request has been sent to your center's managers/employees.");
+      setFormData({
+        name: "",
+        employeeId: employeeId,
+        leaveType: "Sick Leave",
+        startDate: "",
+        endDate: "",
+        reason: "",
       });
-      setResultMessage("Your leave request has been submitted.");
-        setFormData({
-          name: "",
-          employeeId: "",
-          leaveType: "Sick Leave",
-          startDate: "",
-          endDate: "",
-          reason: "",
-        });
+      if (onSuccess) onSuccess();
       if (onClose) onClose();
     } catch (error) {
       setResultMessage("An error occurred. Please try again later.");
@@ -147,4 +159,4 @@ export default function LeaveRequestForm({ onClose }) {
       </form>
     </div>
   );
-} 
+}

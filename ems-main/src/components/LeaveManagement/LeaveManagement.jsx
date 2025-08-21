@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './LeaveManagement.css';
 import LeaveRequestForm from './LeaveRequestForm';
 import { API_ENDPOINTS, apiCall } from '../../config/api';
-import { FaTimesCircle } from 'react-icons/fa';
+import { FaTimesCircle, FaEdit } from 'react-icons/fa';
 
 // Helper to get time difference in minutes
 function getMinutesDiff(date1, date2) {
@@ -20,24 +20,25 @@ function LeaveManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    async function fetchLeaves() {
-      setLoading(true);
-      setError(null);
-      try {
-        let url = '/api/leave';
-        if (isEmployeeUser && user?.employeeId) {
-          url = `/api/leave/${user.employeeId}`;
-        }
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('Failed to fetch leave requests');
-        const data = await res.json();
-        setLeaveRequests(data);
-      } catch (err) {
-        setError(err.message || 'Error loading leave requests');
+  // Fetch leaves function for reuse
+  const fetchLeaves = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      let url = '/api/leave';
+      if (isEmployeeUser && user?.employeeId) {
+        url = `/api/leave/${user.employeeId}`;
       }
-      setLoading(false);
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Failed to fetch leave requests');
+      const data = await res.json();
+      setLeaveRequests(data);
+    } catch (err) {
+      setError(err.message || 'Error loading leave requests');
     }
+    setLoading(false);
+  };
+  useEffect(() => {
     fetchLeaves();
     // eslint-disable-next-line
   }, [isEmployeeUser, user?.employeeId]);
@@ -430,7 +431,7 @@ function LeaveManagement() {
             >
               ×
             </button>
-            <LeaveRequestForm onClose={() => setShowLeaveRequestForm(false)} />
+            <LeaveRequestForm onClose={() => setShowLeaveRequestForm(false)} onSuccess={fetchLeaves} />
           </div>
         </div>
       )}
@@ -635,7 +636,17 @@ function LeaveManagement() {
               employeeIdFilter.trim() === '' ||
               (r.employeeId && r.employeeId.toLowerCase().includes(employeeIdFilter.trim().toLowerCase()))
             )).map((request, idx) => {
-              console.log('Rendering leave request row:', request);
+              console.log('Table row values:', {
+                type: request.type,
+                startDate: request.startDate,
+                endDate: request.endDate,
+                duration: request.duration,
+                appliedDate: request.appliedDate,
+                status: request.status,
+                reason: request.reason,
+                employeeId: request.employeeId,
+                employeeName: request.employeeName,
+              });
               // Defensive: ensure status is a string
               const statusString = typeof request.status === 'string' ? request.status : (request.status ? JSON.stringify(request.status) : '');
               Object.entries(request).forEach(([key, value]) => {
@@ -656,8 +667,8 @@ function LeaveManagement() {
                   <td>{String(request.duration)}</td>
                   <td>{String(request.appliedDate)}</td>
                   <td>
-                    <span className={`status-chip status-${statusString.toLowerCase()}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                      {statusString}
+                    <span className={`status-chip status-${typeof statusString === 'string' ? statusString.toLowerCase() : ''}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      {typeof statusString === 'string' || typeof statusString === 'number' ? statusString : 'N/A'}
                       {isEmployeeUser && statusString === 'Pending' && (
                         <FaTimesCircle
                           style={{ color: '#c62828', cursor: 'pointer', fontSize: 18 }}
@@ -685,15 +696,21 @@ function LeaveManagement() {
                             style={{ padding: '4px 12px', background: '#1976d2', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}
                             onClick={() => handleEditLeave(request)}
                             disabled={loading}
+                            title="Edit Leave Request"
                           >
-                            Edit
+                            <FaEdit style={{ marginRight: 6, verticalAlign: 'middle' }} />Edit
                           </button>
                           <button
                             style={{ padding: '4px 12px', background: '#c62828', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer' }}
-                            onClick={() => handleCancelLeave(request._id)}
+                            onClick={() => {
+                              if (window.confirm('Are you sure you want to self-reject (cancel) this leave request?')) {
+                                handleCancelLeave(request._id);
+                              }
+                            }}
                             disabled={loading}
+                            title="Self Reject (Cancel) Leave Request"
                           >
-                            Self Reject
+                            <FaTimesCircle style={{ marginRight: 6, verticalAlign: 'middle' }} />Self Reject
                           </button>
                         </div>
                       ) : null

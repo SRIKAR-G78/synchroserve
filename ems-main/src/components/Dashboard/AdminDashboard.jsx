@@ -667,14 +667,7 @@ function AdminDashboard() {
                     <label className="form-label">Employee ID</label>
                     <input className="form-input" name="employeeId" value={editForm.employeeId || ''} readOnly />
                   </div>
-                  <div className="form-group">
-                    <label className="form-label">Centre Code</label>
-                    <input className="form-input" name="centreCode" value={editForm.centreCode || editEmployee.centreCode || editEmployee.centerCode || ''} onChange={handleEditChange} />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Centre Name</label>
-                    <input className="form-input" name="centreName" value={editForm.centreName || ''} onChange={handleEditChange} />
-                  </div>
+                 
                   <div className="form-group">
                     <label className="form-label">First Name</label>
                     <input className="form-input" name="firstName" value={editForm.firstName || ''} onChange={handleEditChange} required />
@@ -692,6 +685,14 @@ function AdminDashboard() {
                     <input className="form-input" name="motherName" value={editForm.motherName || ''} onChange={handleEditChange} />
                   </div>
                   <div className="form-group">
+                    <label className="form-label">Centre Code</label>
+                    <input className="form-input" name="centreCode" value={editForm.centreCode || editEmployee.centreCode || editEmployee.centerCode || ''} onChange={handleEditChange} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Centre Name</label>
+                    <input className="form-input" name="centreName" value={editForm.centreName || ''} onChange={handleEditChange} />
+                  </div>
+                  <div className="form-group">
                     <label className="form-label">Status</label>
                     <select className="form-input" name="status" value={editForm.status || 'Pending'} onChange={handleEditChange}>
                       <option value="Pending">Pending</option>
@@ -706,6 +707,15 @@ function AdminDashboard() {
                   <div className="form-group">
                     <label className="form-label">Highest Qualification</label>
                     <input className="form-input" name="highestQualification" value={editForm.highestQualification || ''} onChange={handleEditChange} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Gender</label>
+                    <select className="form-input" name="gender" value={editForm.gender || ''} onChange={handleEditChange} required>
+                      <option value="">Select Gender</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                    </select>
                   </div>
                   <div className="form-group">
                     <label className="form-label">DOB (Certificate)</label>
@@ -780,6 +790,15 @@ function AdminDashboard() {
                   <div className="form-group">
                     <label className="form-label">Position</label>
                     <input className="form-input" name="position" value={editForm.position || ''} onChange={handleEditChange} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Role</label>
+                    <select className="form-input" name="role" value={editForm.role || ''} onChange={handleEditChange} required>
+                      <option value="">Select Role</option>
+                      <option value="employee">Employee</option>
+                      <option value="center">Enternship</option>
+                      {/* <option value="admin"></option> */}
+                    </select>
                   </div>
                   <div className="form-group">
                     <label className="form-label">UAN Number</label>
@@ -938,6 +957,7 @@ function AdminDashboard() {
                       </button>
                     </div>
                   )}
+                  
                   {saveError && <div className="login-error bouncy-error" style={{ marginBottom: 8 }}>{saveError}</div>}
                   <div className="dialog-actions">
                     <button type="button" className="button button-secondary" onClick={handleEditDialogClose}>

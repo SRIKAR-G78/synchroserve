@@ -4,6 +4,7 @@ import { loginDB, employeeDB } from './db.js';
 const EmployeeSchema = new mongoose.Schema({
   employeeId: { type: String, required: true, unique: true },
   centerCode: { type: String },
+  centerName: { type: String },
   firstName: { type: String, required: true },
   lastName: { type: String },
   fatherName: { type: String },
@@ -19,6 +20,7 @@ const EmployeeSchema = new mongoose.Schema({
   weddingDate: { type: Date },
   spouseEmail: { type: String },
   bloodGroup: { type: String },
+  gender: { type: String, enum: ['male', 'female', 'other'] },
   email: { type: String, unique: true },
   phone: { type: String },
   address: { type: String },
@@ -58,12 +60,14 @@ const EmployeeSchema = new mongoose.Schema({
 const EmployeeLoginSchema = new mongoose.Schema({
   employeeId: { type: String, required: true, unique: true },
   centerCode: { type: String },
+  centerName: { type: String },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   firstName: { type: String, required: true },
   lastName: { type: String, required: true },
   role: { type: String, enum: ['employee', 'admin'], default: 'employee' },
-  status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' }
+  status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' },
+  gender: { type: String, enum: ['male', 'female', 'other'] }
 }, { timestamps: true });
 
 const CentreLoginSchema = new mongoose.Schema({

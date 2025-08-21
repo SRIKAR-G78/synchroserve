@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import './EmployeeHome.css';
 
 // Add Modal for editing
-function EditEmployeeModal({ show, onClose, employee, onSave }) {
+function EditEmployeeModal({ show, onClose, employee, onSave, currentUser }) {
   const [form, setForm] = useState(employee || {});
   const [documents, setDocuments] = useState([]);
 
@@ -17,6 +17,7 @@ function EditEmployeeModal({ show, onClose, employee, onSave }) {
       <div className="modal-content">
         <h2>Edit Employee Details</h2>
         <form onSubmit={e => { e.preventDefault(); onSave(form, documents); }}>
+          <h3 style={{marginTop:0}}>Profile Details Edit</h3>
           <label>First Name<input value={form.firstName || ''} onChange={e => setForm(f => ({...f, firstName: e.target.value}))} /></label>
           <label>Last Name<input value={form.lastName || ''} onChange={e => setForm(f => ({...f, lastName: e.target.value}))} /></label>
           <label>Email<input value={form.email || ''} onChange={e => setForm(f => ({...f, email: e.target.value}))} /></label>
@@ -25,11 +26,28 @@ function EditEmployeeModal({ show, onClose, employee, onSave }) {
           <label>City<input value={form.city || ''} onChange={e => setForm(f => ({...f, city: e.target.value}))} /></label>
           <label>State<input value={form.state || ''} onChange={e => setForm(f => ({...f, state: e.target.value}))} /></label>
           <label>Pincode<input value={form.pincode || ''} onChange={e => setForm(f => ({...f, pincode: e.target.value}))} /></label>
+          <label>Role
+            <select value={form.role || ''} onChange={e => setForm(f => ({...f, role: e.target.value}))}>
+              <option value="">Select Role</option>
+              <option value="employee">Employee</option>
+              <option value="center">Center</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          {currentUser?.role === 'admin' && (
+            <>
+              <label>Employee ID<input value={form.employeeId || ''} onChange={e => setForm(f => ({...f, employeeId: e.target.value}))} /></label>
+              <label>Center Code<input value={form.centerCode || form.centreCode || ''} onChange={e => setForm(f => ({...f, centerCode: e.target.value, centreCode: e.target.value}))} /></label>
+              <label>Center Name<input value={form.centerName || form.centreName || ''} onChange={e => setForm(f => ({...f, centerName: e.target.value, centreName: e.target.value}))} /></label>
+            </>
+          )}
+
+          <h3 style={{marginTop:24}}>Onboarding Details</h3>
           <label>Highest Qualification<input value={form.highestQualification || ''} onChange={e => setForm(f => ({...f, highestQualification: e.target.value}))} /></label>
           <label>Position<input value={form.position || ''} onChange={e => setForm(f => ({...f, position: e.target.value}))} /></label>
           <label>Current Salary<input value={form.currentSalary || ''} onChange={e => setForm(f => ({...f, currentSalary: e.target.value}))} /></label>
           <label>Marital Status<input value={form.maritalStatus || ''} onChange={e => setForm(f => ({...f, maritalStatus: e.target.value}))} /></label>
-          {/* Add more fields as needed */}
+          {/* Add more onboarding fields as needed */}
           <label>Upload Documents<input type="file" multiple onChange={e => setDocuments([...e.target.files])} /></label>
           <div style={{marginTop:16}}>
             <button type="submit">Save</button>
@@ -80,6 +98,70 @@ function EmployeeHome() {
       } catch {}
     }
     fetchEmployeeRecord();
+  }, [onboarded, user?.employeeId, user?.username]);
+
+  // Add refresh mechanism to update data when component gains focus
+  useEffect(() => {
+    const handleFocus = () => {
+      if (onboarded && (user?.employeeId || user?.username)) {
+        // Refresh employee record when window gains focus
+        fetch(`http://localhost:5000/api/employee/record?employeeId=${user.employeeId || ''}&username=${user.username || ''}`)
+          .then(res => res.ok ? res.json() : null)
+          .then(data => {
+            if (data) {
+              setEmployeeRecord(data);
+            }
+          })
+          .catch(() => {});
+        
+        // Also refresh user info (includes Center Code and Center Name)
+        if (user?.employeeId) {
+          fetch(`http://localhost:5000/api/employee/info?employeeId=${user.employeeId}`)
+            .then(res => res.ok ? res.json() : null)
+            .then(data => {
+              if (data) {
+                setUser(data);
+                localStorage.setItem('user', JSON.stringify(data));
+              }
+            })
+            .catch(() => {});
+        }
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [onboarded, user?.employeeId, user?.username]);
+
+  // Add periodic refresh every 30 seconds
+  useEffect(() => {
+    if (!onboarded || (!user?.employeeId && !user?.username)) return;
+
+    const interval = setInterval(() => {
+      fetch(`http://localhost:5000/api/employee/record?employeeId=${user.employeeId || ''}&username=${user.username || ''}`)
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (data) {
+            setEmployeeRecord(data);
+          }
+        })
+        .catch(() => {});
+      
+      // Also refresh user info (includes Center Code and Center Name)
+      if (user?.employeeId) {
+        fetch(`http://localhost:5000/api/employee/info?employeeId=${user.employeeId}`)
+          .then(res => res.ok ? res.json() : null)
+          .then(data => {
+            if (data) {
+              setUser(data);
+              localStorage.setItem('user', JSON.stringify(data));
+            }
+          })
+          .catch(() => {});
+      }
+    }, 30000); // Refresh every 30 seconds
+
+    return () => clearInterval(interval);
   }, [onboarded, user?.employeeId, user?.username]);
 
   // Fetch latest user info on mount and on route visit
@@ -219,28 +301,30 @@ function EmployeeHome() {
         </div>
       </div>
 
-      <div className="quick-actions">
-        <h2>Quick Actions</h2>
-        <div className="action-grid">
-          <Link to="/onboarding" className="action-card">
-            <div className="action-icon">📝</div>
-            <h3>Onboarding</h3>
-            <p>Complete your onboarding process</p>
-          </Link>
-          {user?.status === 'Approved' && (
-            <>
-              <Link to="/attendance" className="action-card">
-                <div className="action-icon">📅</div>
-                <h3>Attendance</h3>
-                <p>Mark your attendance and view records</p>
-              </Link>
-              <Link to="/leave" className="action-card">
-                <div className="action-icon">🏖️</div>
-                <h3>Leave Management</h3>
-                <p>Request and manage your leaves</p>
-              </Link>
-            </>
-          )}
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 32, margin: '32px 0' }}>
+        <div className="quick-actions" style={{ flex: 1 }}>
+          <h2>Quick Actions</h2>
+          <div className="action-grid">
+            <Link to="/onboarding" className="action-card">
+              <div className="action-icon">📝</div>
+              <h3>Onboarding</h3>
+              <p>Complete your onboarding process</p>
+            </Link>
+            {user?.status === 'Approved' && (
+              <>
+                <Link to="/attendance" className="action-card">
+                  <div className="action-icon">📅</div>
+                  <h3>Attendance</h3>
+                  <p>Mark your attendance and view records</p>
+                </Link>
+                <Link to="/leave" className="action-card">
+                  <div className="action-icon">🏖️</div>
+                  <h3>Leave Management</h3>
+                  <p>Request and manage your leaves</p>
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
@@ -275,6 +359,12 @@ function EmployeeHome() {
             Edit
           </button>
         )}
+        
+
+        
+
+        
+
         <div className="profile-grid">
           <div className="profile-field">
             <label>Full Name</label>
@@ -296,15 +386,21 @@ function EmployeeHome() {
             <span className="role-badge">{user?.role}</span>
           </div>
           <div className="profile-field">
-            <label>Center Code</label>
-            <span>{user?.centerCode || <span className="placeholder">Not provided</span>}</span>
+            <label>Center Name</label>
+            <span>
+              {user?.centerName || user?.centreName || <span className="placeholder">Not provided</span>}
+            </span>
           </div>
-          
+          <div className="profile-field">
+            <label>Center Code</label>
+            <span>
+              {user?.centerCode || user?.centreCode || <span className="placeholder">Not provided</span>}
+            </span>
+          </div>
           <div className="profile-field">
             <label>Account Created</label>
             <span>{new Date().toLocaleDateString()}</span>
           </div>
-          
           <div className="profile-field">
             <label>Status</label>
             <span className={`status-badge ${user?.status?.toLowerCase()}`}>{user?.status || "Pending"}</span>
@@ -324,7 +420,7 @@ function EmployeeHome() {
                 <tr><th>State</th><td>{employeeRecord.state || <span className="placeholder">Not provided</span>}</td></tr>
                 <tr><th>Pincode</th><td>{employeeRecord.pincode || <span className="placeholder">Not provided</span>}</td></tr>
                 <tr><th>Highest Qualification</th><td>{employeeRecord.highestQualification || <span className="placeholder">Not provided</span>}</td></tr>
-                <tr><th>Position</th><td>{employeeRecord.position || <span className="placeholder">Not provided</span>}</td></tr>
+                <tr><th>Previous Position</th><td>{employeeRecord.position || <span className="placeholder">Not provided</span>}</td></tr>
                 <tr><th>Current Salary</th><td>{employeeRecord.currentSalary || <span className="placeholder">Not provided</span>}</td></tr>
                 <tr><th>Marital Status</th><td>{employeeRecord.maritalStatus || <span className="placeholder">Not provided</span>}</td></tr>
                 {employeeRecord.maritalStatus === 'Married' && (
@@ -334,6 +430,7 @@ function EmployeeHome() {
                   </>
                 )}
                 <tr><th>Blood Group</th><td>{employeeRecord.bloodGroup || <span className="placeholder">Not provided</span>}</td></tr>
+                <tr><th>Gender</th><td>{employeeRecord.gender || <span className="placeholder">Not provided</span>}</td></tr>
                 <tr><th>UAN Number</th><td>{employeeRecord.uanNumber || <span className="placeholder">Not provided</span>}</td></tr>
                 <tr><th>ESI Number</th><td>{employeeRecord.esiNumber || <span className="placeholder">Not provided</span>}</td></tr>
                 <tr><th>Aadhar Number</th><td>{employeeRecord.aadharNumber || <span className="placeholder">Not provided</span>}</td></tr>
@@ -349,7 +446,7 @@ function EmployeeHome() {
             </table>
             {employeeRecord.documents && employeeRecord.documents.length > 0 && (
               <div style={{ marginTop: 16 }}>
-                <strong>Documents:</strong>
+                <h2>Documents:</h2>
                 <ul className="onboarding-documents-list">
                   {employeeRecord.documents.map((doc, i) => {
                     let icon = '📄';
@@ -376,7 +473,7 @@ function EmployeeHome() {
         )}
       </div>
       {/* Edit Modal */}
-      <EditEmployeeModal show={showEditModal} onClose={() => setShowEditModal(false)} employee={employeeRecord} onSave={handleSaveEdit} />
+      <EditEmployeeModal show={showEditModal} onClose={() => setShowEditModal(false)} employee={employeeRecord} onSave={handleSaveEdit} currentUser={user} />
     </div>
   );
 }

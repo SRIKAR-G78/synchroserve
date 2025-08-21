@@ -56,16 +56,24 @@
   }
 }
 
-.summary-card {
-  background: white;
-  border-radius: 8px;
-  padding: 1.5rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+.summary-card,
+.goal-card {
+  background: linear-gradient(135deg, #e3f2fd 0%, #ffffff 100%);
+  border-radius: 18px;
+  padding: 1.7rem;
+  box-shadow: 0 6px 24px rgba(33, 150, 243, 0.18), 0 1.5px 6px rgba(33, 150, 243, 0.10);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.summary-card:hover,
+.goal-card:hover {
+  box-shadow: 0 12px 32px rgba(33, 150, 243, 0.22), 0 2px 8px rgba(33, 150, 243, 0.13);
+  transform: translateY(-6px) scale(1.03);
+  background: linear-gradient(135deg, #bbdefb 0%, #e3f2fd 100%);
 }
 
 .overall-rating {
   background-color: #4a90e2;
-  color: white;
+  color: #1565c0;
   flex: 1;
 }
 
@@ -88,11 +96,13 @@
   font-size: 2.5rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
+  color: #ed1d12;
 }
 
 .rating-count {
   font-size: 0.875rem;
   opacity: 0.8;
+  color: #e53f3f;
 }
 
 .metrics-list {
@@ -171,13 +181,6 @@
   }
 }
 
-.goal-card {
-  background: white;
-  border-radius: 8px;
-  padding: 1.5rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
 .goal-header {
   display: flex;
   justify-content: space-between;
@@ -233,9 +236,9 @@
 }
 
 .reviews-table-container {
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #e3f2fd 0%, #ffffff 100%);
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(33, 150, 243, 0.13);
   overflow-x: auto;
 }
 
@@ -309,4 +312,23 @@
 
 .icon-button.delete:hover {
   color: #f44336;
+} 
+
+/* Optional: Modal pop-up style if you use modals */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(33, 150, 243, 0.10);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-content {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(33, 150, 243, 0.22), 0 2px 8px rgba(33, 150, 243, 0.13);
+  padding: 2.2rem;
+  min-width: 320px;
+  max-width: 95vw;
 } 

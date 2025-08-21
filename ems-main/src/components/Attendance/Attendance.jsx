@@ -505,7 +505,7 @@ function Attendance() {
       </div>
 
       {/* Quick Actions */}
-      <div className="quick-actions">
+      <div className="quick-actionss">
         <div className="quick-actions-card">
           <div className="quick-actions-content">
             <button
@@ -524,6 +524,14 @@ function Attendance() {
             </button>
           </div>
         </div>
+        {/* Attendance Rate Card on the right */}
+        <div className="attendance-card" style={{ background: '#e3f2fd', borderRadius: 12, padding: '1.2rem', minWidth: 180, boxShadow: '0 2px 8px rgba(33,150,243,0.10)', marginLeft: 12, alignSelf: 'flex-start' }}>
+          <h2 className="attendance-title" style={{ fontSize: 18, color: '#1976d2', margin: 0, marginBottom: 8 }}>Attendance Rate</h2>
+          <div className="attendance-value rate" style={{ fontSize: 28, fontWeight: 700, color: '#1565c0' }}>
+            {filteredRecords.length > 0 ? ((stats.present / filteredRecords.length) * 100).toFixed(1) : '0.0'}%
+          </div>
+          <div className="attendance-subtext" style={{ fontSize: 14, color: '#1976d2', opacity: 0.85 }}>Present days</div>
+        </div>
       </div>
 
       {/* Highlighted selected month and export button above stats/records */}
@@ -531,6 +539,16 @@ function Attendance() {
         <h2 style={{ margin: 0, color: '#1976D2', fontWeight: 700 }}>
           Attendance for <span style={{ background: '#e3f2fd', borderRadius: 4, padding: '2px 8px', border: '1px solid #90caf9' }}>{format(new Date(selectedMonth + '-01'), 'MMMM yyyy')}</span>
         </h2>
+         {/* Monthly View Report Button */}
+      <div style={{ margin: '24px 0', background: '#f5f7fa', borderRadius: 8, padding: 16 }}>
+        <button
+          className="button button-secondary"
+          style={{ fontWeight: 600, background: '#1976D2', color: '#fff', border: 'none', borderRadius: 4, padding: '8px 18px' }}
+          onClick={() => setShowMonthlyReport(true)}
+        >
+          Monthly View Report
+        </button>
+      </div>
         <button
           className="button button-secondary"
           style={{ fontWeight: 600, background: '#1976D2', color: '#fff', border: 'none', borderRadius: 4, padding: '8px 18px', marginLeft: 12 }}
@@ -539,6 +557,7 @@ function Attendance() {
         >
           Export CSV
         </button>
+        
       </div>
 
       {/* Statistics Cards */}
@@ -560,7 +579,6 @@ function Attendance() {
             <div className="stat-label">Absent Days</div>
             <div className="stat-value">{stats.absent}</div>
           </div>
-          
           <div className="stat-card stat-inline">
             <div className="stat-label">Working Hours</div>
             <div className="stat-value">{realTimeWorkingHours}</div>
@@ -572,16 +590,7 @@ function Attendance() {
         </div>
       </div>
 
-      {/* Monthly View Report Button */}
-      <div style={{ margin: '24px 0', background: '#f5f7fa', borderRadius: 8, padding: 16 }}>
-        <button
-          className="button button-secondary"
-          style={{ fontWeight: 600, background: '#1976D2', color: '#fff', border: 'none', borderRadius: 4, padding: '8px 18px' }}
-          onClick={() => setShowMonthlyReport(true)}
-        >
-          Monthly View Report
-        </button>
-      </div>
+     
 
       {/* Monthly View Report Modal */}
       {showMonthlyReport && (

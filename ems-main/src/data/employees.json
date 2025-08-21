@@ -1,0 +1,5 @@
+[
+  { "employeeId": "E001", "name": "Alice", "center": "CenterA", "role": "Manager" },
+  { "employeeId": "E002", "name": "Bob", "center": "CenterA", "role": "Employee" },
+  { "employeeId": "E003", "name": "Charlie", "center": "CenterB", "role": "Manager" }
+]

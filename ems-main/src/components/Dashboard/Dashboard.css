@@ -43,8 +43,8 @@
 .dashboard-title {
   font-size: 2rem;
   font-weight: bold;
-  margin-bottom: 2rem;
-  background: linear-gradient(45deg, #2196F3 30%, #21CBF3 90%);
+  margin-bottom: 1rem;
+  background: linear-gradient(45deg, #0d78cf 30%, #0d78cf 90%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -439,7 +439,7 @@
   vertical-align: middle;
 }
 .view-doc-btn {
-  background: #e3e3e3;
+  /* background: #e3e3e3; */
   color: #1976d2;
   border: none;
   border-radius: 999px;

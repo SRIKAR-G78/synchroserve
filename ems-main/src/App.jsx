@@ -36,7 +36,7 @@ import MonthlyAttendanceDashboard from './components/Attendance/MonthlyAttendanc
 import AdminMonthlyAttendanceDashboard from './components/Attendance/AdminMonthlyAttendanceDashboard';
 import MonthlyLeaveTrackingDashboard from './components/LeaveManagement/MonthlyLeaveTrackingDashboard';
 import LeaveRequestForm from './components/LeaveManagement/LeaveRequestForm';
-import EmployeeID from './components/Employee/EmployeeID';
+import EmployeeIDCard from './components/Employee/EmployeeIDCard';
 
 // Add placeholder components for forgot password forms
 const EmployeeForgotPassword = () => {
@@ -197,6 +197,106 @@ const CentreForgotPassword = () => {
   );
 };
 
+// Enhanced LeaveType component with leave type state cards
+const leaveTypeData = [
+  { type: 'Annual Leave', total: 20, used: 5, color: '#1976d2' },
+  { type: 'Sick Leave', total: 10, used: 2, color: '#4a90e2' },
+  { type: 'Casual Leave', total: 8, used: 3, color: '#43a047' },
+  { type: 'Earned Leave', total: 5, used: 1, color: '#fbc02d' },
+  { type: 'Maternity Leave', total: 6, used: 2, color: '#e57373' },
+  { type: 'Paternity Leave', total: 3, used: 1, color: '#ba68c8' },
+];
+
+const LeaveType = () => {
+  const user = JSON.parse(localStorage.getItem('user'));
+  const gender = user?.gender?.toLowerCase();
+  let filteredLeaveTypes = leaveTypeData;
+  if (gender === 'male') {
+    filteredLeaveTypes = leaveTypeData.filter(l => l.type !== 'Maternity Leave');
+  } else if (gender === 'female') {
+    filteredLeaveTypes = leaveTypeData.filter(l => l.type !== 'Paternity Leave');
+  } else {
+    // If gender is not set, show all leave types
+    filteredLeaveTypes = leaveTypeData;
+  }
+  return (
+    <div style={{ padding: '2rem' }}>
+      <h2 style={{ color: '#1976d2', marginBottom: 24 }}>Leave Type Management</h2>
+      <p style={{ color: '#555', margin:'32px 0px' }}>This is the Leave Type management page. Implement leave type logic here.</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 32, marginBottom: 32,justifyContent:'space-between' ,alignItems:'center'}}>
+        <div style={{ display: 'flex', flexDirection: 'row', gap: 24 }}>
+          {filteredLeaveTypes.slice(0, 3).map((leave) => {
+            const remaining = leave.total - leave.used;
+            return (
+              <div
+                key={leave.type}
+                style={{
+                  background: leave.color,
+                  color: '#fff',
+                  borderRadius: 18,
+                  padding: '2rem 2.5rem',
+                  boxShadow: '0 6px 24px rgba(33,150,243,0.13)',
+                  minWidth: 260,
+                  maxWidth: 340,
+                  flex: '0 0 auto',
+                }}
+              >
+                <h3 style={{ fontSize: 20, fontWeight: 700, margin: 0, marginBottom: 12 }}>{leave.type}</h3>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <div style={{ fontSize: 18, fontWeight: 600 }}>Total:</div>
+                  <div style={{ fontSize: 18, fontWeight: 600 }}>{leave.total} days</div>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <div style={{ fontSize: 16 }}>Used:</div>
+                  <div style={{ fontSize: 16 }}>{leave.used} days</div>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <div style={{ fontSize: 16 }}>Remaining:</div>
+                  <div style={{ fontSize: 16 }}>{remaining} days</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'row', gap: 24 }}>
+          {filteredLeaveTypes.slice(3, 6).map((leave) => {
+            const remaining = leave.total - leave.used;
+            return (
+              <div
+                key={leave.type}
+                style={{
+                  background: leave.color,
+                  color: '#fff',
+                  borderRadius: 18,
+                  padding: '2rem 2.5rem',
+                  boxShadow: '0 6px 24px rgba(33,150,243,0.13)',
+                  minWidth: 260,
+                  maxWidth: 340,
+                  flex: '0 0 auto',
+                }}
+              >
+                <h3 style={{ fontSize: 20, fontWeight: 700, margin: 0, marginBottom: 12 }}>{leave.type}</h3>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <div style={{ fontSize: 18, fontWeight: 600 }}>Total:</div>
+                  <div style={{ fontSize: 18, fontWeight: 600 }}>{leave.total} days</div>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <div style={{ fontSize: 16 }}>Used:</div>
+                  <div style={{ fontSize: 16 }}>{leave.used} days</div>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <div style={{ fontSize: 16 }}>Remaining:</div>
+                  <div style={{ fontSize: 16 }}>{remaining} days</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [openSections, setOpenSections] = useState({});
@@ -263,9 +363,9 @@ function App() {
         icon: CalendarTodayIcon,
         path: '/attendance',
         description: 'Track employee attendance and time records',
-         subItems: [
-         { text: 'Daily Attendance', path: '/attendance' },
-         { text: 'Monthly Attendance', path: '/monthly-attendance-dashboard' },
+        subItems: [
+        { text: 'Daily Attendance', path: '/attendance' },
+        { text: 'Monthly Attendance', path: '/monthly-attendance-dashboard' },
         //  { text: 'Reports', path: '/ ' },
         ],
       },
@@ -276,6 +376,7 @@ function App() {
         description: 'Manage employee leave requests and balances',
         subItems: [
           { text: 'Leave Tracking', path: '/leave-balances' },
+          { text: 'Leave Type', path: '/leave-type' },
           // { text: 'Monthly Leave Tracking', path: '/leave-tracking/monthly' },
         ],
       },
@@ -607,6 +708,7 @@ function App() {
                   <LeaveManagement />
                 </ProtectedRoute>
               } />
+              <Route path="/leave-type" element={<LeaveType />} />
               {/* Centre-only routes - TRUE BLOCKING */}
               <Route path="/dashboard" element={
                 <ProtectedRoute allowedUserTypes={['centre']}>
@@ -633,6 +735,11 @@ function App() {
                   <MonthlyAttendanceDashboard />
                 </ProtectedRoute>
               } />
+              <Route path="/employee-id-generator" element={
+                <ProtectedRoute allowedUserTypes={['centre']}>
+                  <EmployeeIDCard />
+                </ProtectedRoute>
+              } />
               <Route path="/monthly-attendance-dashboard" element={
                 <ProtectedRoute allowedUserTypes={['employee']}>
                   <MonthlyAttendanceDashboard />
@@ -653,13 +760,7 @@ function App() {
                   <MonthlyLeaveTrackingDashboard />
                 </ProtectedRoute>
               } />
-              {/* Centre-only route for Employee ID Generator */}
-              <Route path="/employee-id-generator" element={
-                <ProtectedRoute allowedUserTypes={['centre']}>
-                  <EmployeeID />
-                </ProtectedRoute>
-              } />
-              {/* Admin-only routes - TRUE BLOCKING */}
+               {/* Admin-only routes - TRUE BLOCKING */}
               <Route path="/admin/dashboard" element={
                 <ProtectedRoute allowedUserTypes={['admin']}>
                   <AdminDashboard />

@@ -1,19 +1,38 @@
 import React, { useState, useEffect } from 'react';
 // import './LeaveTrackingStats.css';
 
-const demoLeaveData = [
-  { id: 1, employeeId: 'EMP001', name: 'John Doe', type: 'Annual Leave', startDate: '2024-06-10', endDate: '2024-06-12', status: 'Approved', reason: 'Vacation' },
-  { id: 2, employeeId: 'EMP002', name: 'Jane Smith', type: 'Sick Leave', startDate: '2024-06-15', endDate: '2024-06-16', status: 'Pending', reason: 'Medical' },
-  { id: 3, employeeId: 'EMP003', name: 'Alice Johnson', type: 'Emergency Leave', startDate: '2024-06-18', endDate: '2024-06-18', status: 'Approved', reason: 'Family emergency' },
-  { id: 4, employeeId: 'EMP004', name: 'Bob Lee', type: 'Half Day', startDate: '2024-06-20', endDate: '2024-06-20', status: 'Rejected', reason: 'Personal work' },
-  { id: 5, employeeId: 'EMP005', name: 'Sara Kim', type: 'Half Day', startDate: '2024-05-24', endDate: '2024-05-24', status: 'Pending', reason: 'Doctor appointment' },
-];
 
-const months = [
-  { value: '2024-06', label: 'June 2024' },
-  { value: '2024-05', label: 'May 2024' },
-  { value: '2024-04', label: 'April 2024' },
-];
+
+// Generate months for the last 6 months
+const generateMonths = () => {
+  const months = [];
+  const currentDate = new Date();
+  
+  for (let i = 0; i < 6; i++) {
+    const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
+    const value = date.toISOString().slice(0, 7); // YYYY-MM format
+    const label = date.toLocaleString('default', { month: 'long', year: 'numeric' });
+    months.push({ value, label });
+  }
+  
+  return months;
+};
+
+const months = generateMonths();
+
+// Generate last 6 months for dropdown
+const getLast6Months = () => {
+  const arr = [];
+  const now = new Date();
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const value = d.toISOString().slice(0, 7);
+    const label = d.toLocaleString('default', { month: 'long', year: 'numeric' });
+    arr.push({ value, label });
+  }
+  return arr;
+};
+const last6Months = getLast6Months();
 
 const cardStyles = {
   base: {
@@ -62,38 +81,63 @@ const cardStyles = {
 function MonthlyLeaveTrackingDashboard() {
   const user = JSON.parse(localStorage.getItem('user'));
   const isCenterUser = user?.userType === 'centre';
-  const [selectedMonth, setSelectedMonth] = useState('');
+  const isEmployee = user?.userType === 'employee';
+  const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7)); // Default to current month
   const [showReport, setShowReport] = useState(false);
-  const [leaveData, setLeaveData] = useState([]); // for center users
-  const [months, setMonths] = useState([]); // for center users
+  const [leaveData, setLeaveData] = useState([]); // for all users
+  const [months, setMonths] = useState([]); // for all users
   const [loading, setLoading] = useState(false);
 
-  // Fetch leave data and months for center users
+  // Fetch leave data and months for all users
   useEffect(() => {
-    if (isCenterUser) {
-      setLoading(true);
-      fetch('/api/leave')
-        .then(res => res.json())
-        .then(data => {
-          setLeaveData(data);
-          // Extract unique months from leave data
-          const monthSet = new Set();
-          data.forEach(l => {
-            if (l.startDate) monthSet.add(l.startDate.slice(0, 7));
-            if (l.endDate) monthSet.add(l.endDate.slice(0, 7));
-          });
-          const monthArr = Array.from(monthSet).sort().reverse();
-          setMonths(monthArr);
-          setSelectedMonth(monthArr[0] || '');
-        })
-        .finally(() => setLoading(false));
+    setLoading(true);
+    const token = localStorage.getItem('token');
+    
+    // Determine the API endpoint based on user type
+    let apiEndpoint = '/api/leave';
+    if (isEmployee) {
+      // For employees, fetch only their own leave data
+      apiEndpoint = `/api/leave/employee/${user?.employeeId}`;
     }
-  }, [isCenterUser]);
+    
+    fetch(apiEndpoint, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    })
+      .then(res => {
+        if (!res.ok) {
+          throw new Error('Failed to fetch leave data');
+        }
+        return res.json();
+      })
+      .then(data => {
+        setLeaveData(data);
+        // Extract unique months from leave data
+        const monthSet = new Set();
+        data.forEach(l => {
+          if (l.startDate) monthSet.add(l.startDate.slice(0, 7));
+          if (l.endDate) monthSet.add(l.endDate.slice(0, 7));
+        });
+        const monthArr = Array.from(monthSet).sort().reverse();
+        setMonths(monthArr);
+        // Set selected month to the most recent month with data, or current month if no data
+        setSelectedMonth(monthArr[0] || new Date().toISOString().slice(0, 7));
+      })
+      .catch(error => {
+        console.error('Error fetching leave data:', error);
+        setLeaveData([]);
+        setMonths([]);
+      })
+      .finally(() => setLoading(false));
+  }, [isCenterUser, isEmployee, user?.employeeId]);
 
-  // For center users, filter leave data by selected month
-  const filteredLeaves = isCenterUser
-    ? leaveData.filter(l => (l.startDate && l.startDate.startsWith(selectedMonth)) || (l.endDate && l.endDate.startsWith(selectedMonth)))
-    : demoLeaveData.filter(l => l.startDate.startsWith(selectedMonth) || l.endDate.startsWith(selectedMonth));
+  // Filter leave data by selected month for all users
+  const filteredLeaves = leaveData.filter(l => 
+    (l.startDate && l.startDate.startsWith(selectedMonth)) || 
+    (l.endDate && l.endDate.startsWith(selectedMonth))
+  );
 
   // Calculate statistics for the selected month
   const pendingRequests = filteredLeaves.filter(req => req.status === 'Pending').length;
@@ -209,6 +253,19 @@ function MonthlyLeaveTrackingDashboard() {
         >
           Leave Reports
         </button>
+        <label htmlFor="month-select" style={{ fontWeight: 600, marginLeft: 8 }}>Select Month:</label>
+            <select
+              id="month-select"
+              value={selectedMonth}
+              onChange={e => setSelectedMonth(e.target.value)}
+              style={{ padding: 8, borderRadius: 4, border: '1px solid #1976D2' }}
+            >
+              {last6Months.map(month => (
+                <option key={month.value} value={month.value}>
+                  {month.label}
+                </option>
+              ))}
+            </select>
       </div>
       {/* Leave Balance Card for Employees */}
       {user?.userType === "employee" && (
@@ -233,39 +290,35 @@ function MonthlyLeaveTrackingDashboard() {
           </div>
         </div>
       )}
-      {/* Center user: Month select filter with new label and style */}
-      {isCenterUser && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
-          <label htmlFor="month-select" style={{ fontWeight: 700, color: '#1976D2', fontSize: 18 }}>Select Month to View (Center):</label>
-          <select
-            id="month-select"
-            value={selectedMonth}
-            onChange={e => setSelectedMonth(e.target.value)}
-            style={{ padding: 10, borderRadius: 6, border: '2px solid #1976D2', fontSize: 16, fontWeight: 600, background: '#e3f2fd' }}
-          >
-            {months.map(m => (
-              <option key={m} value={m}>{new Date(m + '-01').toLocaleString('default', { month: 'long', year: 'numeric' })}</option>
-            ))}
-          </select>
-        </div>
-      )}
-      {/* Loading indicator for center users */}
-      {isCenterUser && loading && (
+      {/* Month select filter for all users */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
+        <label htmlFor="month-select" style={{ fontWeight: 700, color: '#1976D2', fontSize: 18 }}>
+          Select Month to View {isCenterUser ? '(Center)' : '(Employee)'}:
+        </label>
+        <select
+          id="month-select"
+          value={selectedMonth}
+          onChange={e => setSelectedMonth(e.target.value)}
+          style={{ 
+            padding: 10, 
+            borderRadius: 6, 
+            border: '2px solid #1976D2', 
+            fontSize: 16, 
+            fontWeight: 600, 
+            background: '#e3f2fd',
+            minWidth: 200,
+            cursor: 'pointer'
+          }}
+        >
+          {last6Months.map(m => (
+            <option key={m.value} value={m.value}>{m.label}</option>
+          ))}
+        </select>
+      </div>
+      
+      {/* Loading indicator for all users */}
+      {loading && (
         <div style={{ textAlign: 'center', color: '#1976d2', fontWeight: 600, marginBottom: 24 }}>Loading leave data...</div>
-      )}
-      {/* Employee: old month select */}
-      {!isCenterUser && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
-          <label htmlFor="month-select" style={{ fontWeight: 600 }}>Select Month:</label>
-          <select
-            id="month-select"
-            value={selectedMonth}
-            onChange={e => setSelectedMonth(e.target.value)}
-            style={{ padding: 8, borderRadius: 4, border: '1px solid #1976D2' }}
-          >
-            {months.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-          </select>
-        </div>
       )}
       {/* Statistics Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>

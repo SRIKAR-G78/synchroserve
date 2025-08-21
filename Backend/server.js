@@ -586,26 +586,49 @@ app.post("/api/employees", async (req, res) => {
       centerCode = loginRecord.centerCode || loginRecord.centreCode;
     }
     if (centerCode) {
-      // Validate centerCode exists in CentreLogin
+      // Validate centerCode exists in CentreLogin and get centerName
       const centreExists = await CentreLogin.findOne({ centreCode: centerCode });
       if (!centreExists) {
         return res.status(400).json({ error: 'Invalid Centre Code: No such centre exists.' });
       }
       req.body.centerCode = centerCode; // Ensure centerCode is set in the body
+      req.body.centerName = centreExists.centreName; // Automatically set centerName from CentreLogin
     }
 
     // Upsert (update if exists, insert if not)
     const query = username ? { username } : { employeeId };
+    
+    // Ensure gender is included in the update
+    const updateData = { ...req.body };
+    if (req.body.gender) {
+      updateData.gender = req.body.gender;
+    }
+    if (req.body.centerName) {
+      updateData.centerName = req.body.centerName;
+    }
+    
     const updatedEmployee = await Employee.findOneAndUpdate(
       query,
-      req.body,
+      updateData,
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
-    // Also update centerCode in EmployeeLogin
+    // Also update centerCode, centerName, and gender in EmployeeLogin
+    const loginUpdate = {};
     if (centerCode) {
+      loginUpdate.centerCode = centerCode;
+    }
+    if (req.body.centerName) {
+      loginUpdate.centerName = req.body.centerName;
+    }
+    if (req.body.gender) {
+      loginUpdate.gender = req.body.gender;
+    }
+    
+    if (Object.keys(loginUpdate).length > 0) {
       await EmployeeLogin.findOneAndUpdate(
         { employeeId: req.body.employeeId },
-        { centerCode }
+        loginUpdate,
+        { new: true }
       );
     }
     // Also update status in EmployeeLogin if present in request
@@ -650,6 +673,17 @@ app.post("/api/employees", async (req, res) => {
     
     // Generic error fallback
     res.status(500).json({ error: err.message || "An unexpected error occurred while saving employee data" });
+  }
+});
+
+// Get all centers (for debugging - no auth required)
+app.get("/api/centers/debug", async (req, res) => {
+  try {
+    const centers = await CentreLogin.find({}, 'centreCode centreName');
+    res.json(centers);
+  } catch (err) {
+    console.error("Get centers error:", err);
+    res.status(500).json({ error: err.message || "Server Error while fetching centers" });
   }
 });
 
@@ -783,7 +817,10 @@ app.get('/api/employee/info', async (req, res) => {
       lastName: employee.lastName,
       role: employee.role,
       status: employee.status,
-      userType: 'employee'
+      userType: 'employee',
+      centerCode: employee.centerCode || employee.centreCode || '',
+      centerName: employee.centerName || employee.centreName || '',
+      gender: employee.gender || ''
     });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch employee info' });

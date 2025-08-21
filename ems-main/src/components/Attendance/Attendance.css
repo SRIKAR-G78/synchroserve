@@ -23,6 +23,8 @@
 /* Quick Actions */
 .quick-actions {
   margin-bottom: 2rem;
+  /* display: flex ;
+  justify-content: center; */
 }
 
 .quick-actions-card {
@@ -30,6 +32,7 @@
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   padding: 1.5rem;
+  width: 35%;
 }
 
 .quick-actions-content {
@@ -106,7 +109,7 @@
 
 @media (max-width: 700px) {
   .stats-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 1.25rem;
   }
   .stat-card {
@@ -603,6 +606,7 @@
   width: 100%;
   border: 1.5px solid #e3f2fd;
   transition: box-shadow 0.2s;
+
 }
 .paid-leave-balance-card .plb-title {
   font-size: 19px;
@@ -627,15 +631,20 @@
   align-items: center;
   box-shadow: 0 1px 4px #1565c0;
   min-width: 0;
+ 
 }
-.paid-leave-balance-card .plb-stat:nth-child(1) {
+
+.paid-leave-balance-card,.plb-stat:nth-child::hover(1) {
   background: #e3f2fd; /* Used: blue tint */
+  
 }
-.paid-leave-balance-card .plb-stat:nth-child(2) {
+.paid-leave-balance-card, .plb-stat:nth-child::hover(2) {
   background: #e8f5e9; /* Remaining: green tint */
+  
 }
-.paid-leave-balance-card .plb-stat:nth-child(3) {
+.paid-leave-balance-card,.plb-stat:nth-child::hover(3) {
   background: #fffde7; /* LOP Hours: yellow tint */
+ 
 }
 .paid-leave-balance-card .plb-stat .plb-icon {
   font-size: 22px;

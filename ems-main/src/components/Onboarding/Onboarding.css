@@ -346,8 +346,7 @@
 }
 
 .attractive-step.completed .step-label {
-  color: #43a047;
-  border-bottom: 2px solid #43a047;
+  color: #085aac;
   font-weight: 600;
   background: none;
 }
@@ -394,6 +393,7 @@
 }
 .attractive-step.active .step-label {
   background: none;
-  color: #1976d2;
+  color: #d32f2f;
+  border-bottom: 2px solid #d32f2f;
   font-weight: 700;
 }
